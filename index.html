@@ -15,8 +15,14 @@
 #kb .b{width:300px;padding:24px;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.12)}
 #ki{width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:10px;padding:12px;font-size:16px;outline:none}
 #ko{width:100%;margin-top:10px;border:0;border-radius:10px;padding:12px;font-size:16px;font-weight:600;background:#279DF4;color:#fff}
-#ke{color:#e5484d;font-size:13px;text-align:center;margin-top:10px;display:none}</style>
+#ke{color:#e5484d;font-size:13px;text-align:center;margin-top:10px;display:none}#sp{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:8;transition:opacity .25s}
+#sp img{width:88px;height:88px;border-radius:20px}
+#sp .t{margin-top:14px;font-size:15px;font-weight:700;color:#222}
+#sp .d{margin-top:18px;width:120px;height:3px;border-radius:2px;background:#eee;overflow:hidden}
+#sp .d i{display:block;width:40%;height:100%;background:#279DF4;border-radius:2px;animation:ld 1s ease-in-out infinite}
+@keyframes ld{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}</style>
 </head><body>
+<div id="sp"><img src="icon-180.png" alt=""><div class="t">블럭 다이어리</div><div class="d"><i></i></div></div>
 <div id="kb"><div class="b">
 <img src="icon-180.png" width="56" height="56" style="display:block;margin:0 auto 12px;border-radius:12px">
 <div style="font-size:17px;font-weight:700;text-align:center;margin-bottom:6px">블럭 다이어리</div>
@@ -31,13 +37,14 @@ var f=null;
 function norm(v){v=String(v||'').trim();var m=v.match(/k=([A-Za-z0-9]+)/);if(m)v=m[1];return v.replace(/\s/g,'').toLowerCase();}
 function save(k){try{localStorage.setItem('blk_key',k)}catch(e){}}
 function start(k){if(f)f.remove();f=document.createElement('iframe');f.src=EXEC+'?w=1&k='+encodeURIComponent(k);f.allow='clipboard-write';document.body.appendChild(f);}
-function ask(bad){var kb=document.getElementById('kb');kb.style.display='flex';document.getElementById('ke').style.display=bad?'block':'none';if(f){f.remove();f=null;}}
+function hideSp(){var s=document.getElementById('sp');if(!s)return;s.style.opacity='0';setTimeout(function(){s.remove()},260);}
+function ask(bad){hideSp();var kb=document.getElementById('kb');kb.style.display='flex';document.getElementById('ke').style.display=bad?'block':'none';if(f){f.remove();f=null;}}
 document.getElementById('ko').onclick=function(){var v=norm(document.getElementById('ki').value);if(!v)return;save(v);document.getElementById('kb').style.display='none';start(v);};
 document.getElementById('ki').onkeydown=function(e){if(e.key==='Enter')document.getElementById('ko').click();};
-window.addEventListener('message',function(e){if(e.data&&e.data.blk==='badkey'){try{localStorage.removeItem('blk_key')}catch(x){}history.replaceState(null,'',location.pathname);ask(true);}});
+window.addEventListener('message',function(e){if(e.data&&e.data.blk==='ready')hideSp();if(e.data&&e.data.blk==='badkey'){try{localStorage.removeItem('blk_key')}catch(x){}history.replaceState(null,'',location.pathname);ask(true);}});
 var k='',m=location.hash.match(/k=([^&]+)/);
 if(m){k=norm(decodeURIComponent(m[1]));save(k);}
 else{try{k=localStorage.getItem('blk_key')||''}catch(e){}}
-if(k)start(k);else ask(false);
+if(k){start(k);setTimeout(hideSp,25000);}else ask(false);
 </script>
 </body></html>
