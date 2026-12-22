@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="블럭">
+<meta name="theme-color" content="#ffffff">
+<title>블럭</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>html,body{margin:0;height:100%;background:#fff;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}</style>
+</head><body>
+<script>
+var EXEC='https://script.google.com/macros/s/AKfycbzpADGwFbCcHSswOQ7TBC_5jPrQF9t7_fKb7zjp4AI552OVSoRBdw30zDiuvGwpikWM/exec';
+var k='',m=location.hash.match(/k=([^&]+)/);
+if(m){k=decodeURIComponent(m[1]);try{localStorage.setItem('blk_key',k)}catch(e){}}
+else{try{k=localStorage.getItem('blk_key')||''}catch(e){}}
+var f=document.createElement('iframe');f.src=EXEC+(k?'?k='+encodeURIComponent(k):'');f.allow='clipboard-write';document.body.appendChild(f);
+</script>
+</body></html>
