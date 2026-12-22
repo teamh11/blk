@@ -10,23 +10,34 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<style>html,body{margin:0;height:100%;background:#fff;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}</style>
+<style>html,body{margin:0;height:100%;background:#fff;overflow:hidden;font-family:-apple-system,'Apple SD Gothic Neo',sans-serif}iframe{border:0;width:100%;height:100%;display:block}
+#kb{display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:#fff;z-index:9}
+#kb .b{width:300px;padding:24px;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.12)}
+#ki{width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:10px;padding:12px;font-size:16px;outline:none}
+#ko{width:100%;margin-top:10px;border:0;border-radius:10px;padding:12px;font-size:16px;font-weight:600;background:#279DF4;color:#fff}
+#ke{color:#e5484d;font-size:13px;text-align:center;margin-top:10px;display:none}</style>
 </head><body>
-<div id="kb" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;font-family:-apple-system,'Apple SD Gothic Neo',sans-serif">
-<div style="width:300px;padding:24px;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.12)">
+<div id="kb"><div class="b">
 <img src="icon-180.png" width="56" height="56" style="display:block;margin:0 auto 12px;border-radius:12px">
 <div style="font-size:17px;font-weight:700;text-align:center;margin-bottom:6px">블럭 다이어리</div>
-<div style="font-size:13px;color:#888;text-align:center;margin-bottom:14px">접속 키를 한 번만 입력하면 이 기기에 저장돼요.</div>
-<input id="ki" placeholder="접속 키" autocomplete="off" style="width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:10px;padding:12px;font-size:16px;outline:none">
-<button id="ko" style="width:100%;margin-top:10px;border:0;border-radius:10px;padding:12px;font-size:16px;font-weight:600;background:#279DF4;color:#fff">확인</button>
+<div style="font-size:13px;color:#888;text-align:center;margin-bottom:14px">접속 키(또는 키가 들어 있는 주소)를 한 번만 입력하면 이 기기에 저장돼요.</div>
+<input id="ki" placeholder="접속 키" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+<button id="ko">확인</button>
+<div id="ke">접속 키가 맞지 않아요. 다시 확인해 주세요.</div>
 </div></div>
 <script>
 var EXEC='https://script.google.com/macros/s/AKfycbzpADGwFbCcHSswOQ7TBC_5jPrQF9t7_fKb7zjp4AI552OVSoRBdw30zDiuvGwpikWM/exec';
-function start(k){var f=document.createElement('iframe');f.src=EXEC+'?k='+encodeURIComponent(k);f.allow='clipboard-write';document.body.appendChild(f);}
+var f=null;
+function norm(v){v=String(v||'').trim();var m=v.match(/k=([A-Za-z0-9]+)/);if(m)v=m[1];return v.replace(/\s/g,'').toLowerCase();}
+function save(k){try{localStorage.setItem('blk_key',k)}catch(e){}}
+function start(k){if(f)f.remove();f=document.createElement('iframe');f.src=EXEC+'?w=1&k='+encodeURIComponent(k);f.allow='clipboard-write';document.body.appendChild(f);}
+function ask(bad){var kb=document.getElementById('kb');kb.style.display='flex';document.getElementById('ke').style.display=bad?'block':'none';if(f){f.remove();f=null;}}
+document.getElementById('ko').onclick=function(){var v=norm(document.getElementById('ki').value);if(!v)return;save(v);document.getElementById('kb').style.display='none';start(v);};
+document.getElementById('ki').onkeydown=function(e){if(e.key==='Enter')document.getElementById('ko').click();};
+window.addEventListener('message',function(e){if(e.data&&e.data.blk==='badkey'){try{localStorage.removeItem('blk_key')}catch(x){}history.replaceState(null,'',location.pathname);ask(true);}});
 var k='',m=location.hash.match(/k=([^&]+)/);
-if(m){k=decodeURIComponent(m[1]);try{localStorage.setItem('blk_key',k)}catch(e){}}
+if(m){k=norm(decodeURIComponent(m[1]));save(k);}
 else{try{k=localStorage.getItem('blk_key')||''}catch(e){}}
-if(k)start(k);
-else{var kb=document.getElementById('kb');kb.style.display='flex';document.getElementById('ko').onclick=function(){var v=document.getElementById('ki').value.trim();if(!v)return;try{localStorage.setItem('blk_key',v)}catch(e){}kb.remove();start(v);};}
+if(k)start(k);else ask(false);
 </script>
 </body></html>
