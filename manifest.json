@@ -1,7 +1,6 @@
 {
   "name": "블럭 다이어리",
   "short_name": "블럭",
-  "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
